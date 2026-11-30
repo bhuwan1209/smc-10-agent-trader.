@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>SMC-10 Desk — 10-Agent Self-Healing Trading Chart Analyzer</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">10</div>
+      <div>
+        <h1 class="brand-title">SMC-10 Trading Desk</h1>
+        <p class="brand-subtitle">10-Agent Self-Healing Smart Money &amp; Price Action Chart Analyzer</p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <span id="mode-badge" class="status-pill status-demo" aria-live="polite">Demo Mode</span>
+      <button id="sample-chart-btn" type="button" class="btn btn-secondary">Load Sample Chart</button>
+      <button id="settings-open-btn" type="button" class="btn btn-secondary">API &amp; Models</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left Column: Chart Stage, Upload & Controls -->
+    <section class="panel chart-panel" aria-labelledby="chart-panel-heading">
+      <div class="panel-header">
+        <h2 id="chart-panel-heading">Chart Input &amp; Visual Overlays</h2>
+        <span id="rescue-counter" class="badge-muted">0 Peer Rescues</span>
+      </div>
+
+      <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload or paste a trading chart image">
+        <input id="file-input" type="file" accept="image/png,image/jpeg,image/webp" class="visually-hidden">
+        <div id="dropzone-empty" class="dropzone-empty">
+          <p class="dropzone-title">Drop trading chart screenshot here, click to browse, or press <kbd>Ctrl+V</kbd></p>
+          <p class="dropzone-hint">Supports TradingView, MT4/MT5, Binance, or ThinkorSwim screenshots (PNG, JPG, WebP)</p>
+        </div>
+        <div id="chart-stage" class="chart-stage" hidden>
+          <img id="chart-preview" alt="Uploaded trading chart preview">
+          <svg id="chart-overlay" class="chart-overlay" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <button id="clear-chart-btn" type="button" class="btn-icon chart-clear-btn" aria-label="Remove chart image">✕</button>
+        </div>
+      </div>
+
+      <div class="overlay-bar" aria-label="Chart overlay layers">
+        <span class="overlay-bar-label">Overlays:</span>
+        <label class="toggle-pill"><input type="checkbox" data-layer="sr" checked> S/R Levels</label>
+        <label class="toggle-pill"><input type="checkbox" data-layer="liquidity" checked> BSL / SSL Liquidity</label>
+        <label class="toggle-pill"><input type="checkbox" data-layer="poi" checked> Order Blocks &amp; FVG</label>
+        <label class="toggle-pill"><input type="checkbox" data-layer="trade" checked> Entry / SL / TP</label>
+      </div>
+
+      <div class="context-grid">
+        <label class="field">
+          <span>Pair / Ticker (optional)</span>
+          <input id="pair-input" type="text" placeholder="e.g. EUR/USD, BTCUSDT, XAUUSD" maxlength="32">
+        </label>
+        <label class="field">
+          <span>Timeframe (optional)</span>
+          <input id="timeframe-input" type="text" placeholder="e.g. 15m, 1H, 4H" maxlength="16">
+        </label>
+        <label class="field">
+          <span>Execution Style</span>
+          <select id="style-select">
+            <option value="Intraday SMC (15m-1H)">Intraday SMC (15m–1H)</option>
+            <option value="Scalp Killzone (1m-5m)">Scalp Killzone (1m–5m)</option>
+            <option value="Swing Structure (4H-Daily)">Swing Structure (4H–Daily)</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="run-bar">
+        <label class="checkbox-inline">
+          <input id="simulate-failure-checkbox" type="checkbox" checked>
+          <span>Simulate Agent #5 Tier-1 Uncertainty (Demo Peer Rescue)</span>
+        </label>
+        <button id="analyze-btn" type="button" class="btn btn-primary">Run 10-Agent Analysis</button>
+      </div>
+      <p id="status-message" class="status-message" role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- Right Column: Final Verdict, 10 Agents, Handoff Log -->
+    <section class="panel intelligence-panel" aria-labelledby="intel-heading">
+      <div class="panel-header">
+        <h2 id="intel-heading">Institutional Trade Verdict &amp; Pipeline</h2>
+        <div class="export-actions">
+          <button id="copy-plan-btn" type="button" class="btn btn-secondary btn-sm" disabled>Copy Plan</button>
+          <button id="export-json-btn" type="button" class="btn btn-secondary btn-sm" disabled>Export JSON</button>
+        </div>
+      </div>
+
+      <!-- Final Trade Plan Hero Card -->
+      <article id="trade-plan-card" class="trade-plan-card">
+        <div id="trade-plan-empty" class="trade-plan-empty">
+          <p>Load the sample chart or upload your own screenshot, then run the 10-agent SMC pipeline to generate structure, liquidity pools, Order Blocks/FVGs, exact entry timing, and R:R targets.</p>
+        </div>
+
+        <div id="trade-plan-content" class="trade-plan-content" hidden>
+          <div class="verdict-header">
+            <div class="verdict-badges">
+              <span id="plan-bias-pill" class="bias-pill">Bullish</span>
+              <span id="plan-action-text" class="plan-action">LONG SETUP</span>
+            </div>
+            <div class="grade-box">
+              <span id="plan-grade" class="grade-pill">A+</span>
+              <span id="plan-score-text" class="score-text">89 / 100</span>
+            </div>
+          </div>
+
+          <div class="score-track" aria-hidden="true">
+            <div id="plan-score-fill" class="score-fill"></div>
+          </div>
+
+          <div class="levels-grid">
+            <div class="level-stat">
+              <span class="stat-label">Entry Zone</span>
+              <strong id="plan-entry" class="stat-value">-</strong>
+            </div>
+            <div class="level-stat level-sl">
+              <span class="stat-label">Stop Loss</span>
+              <strong id="plan-sl" class="stat-value">-</strong>
+            </div>
+            <div class="level-stat level-tp">
+              <span class="stat-label">TP1 / TP2</span>
+              <strong id="plan-tps" class="stat-value">-</strong>
+            </div>
+            <div class="level-stat">
+              <span class="stat-label">Risk : Reward</span>
+              <strong id="plan-rr" class="stat-value">-</strong>
+            </div>
+          </div>
+
+          <div class="timing-callout">
+            <h3>Exact Entry Timing &amp; Trigger</h3>
+            <p id="plan-timing">-</p>
+            <p id="plan-session" class="session-note">-</p>
+            <p id="plan-invalidation" class="invalidation-note">-</p>
+          </div>
+
+          <ul id="plan-checklist" class="checklist"></ul>
+        </div>
+      </article>
+
+      <!-- 10 Specialist Agents -->
+      <div class="sub-header">
+        <h3>10-Agent Execution Cascade</h3>
+        <span id="pipeline-progress" class="badge-muted">0 / 10 Ready</span>
+      </div>
+      <div id="agents-list" class="agents-list"></div>
+
+      <!-- Handoff & Fallback Log -->
+      <div class="sub-header">
+        <h3>Peer Rescue &amp; Handoff Log</h3>
+      </div>
+      <ol id="handoff-log" class="handoff-log"></ol>
+    </section>
+  </main>
+
+  <!-- Native Settings Modal Dialog -->
+  <dialog id="settings-dialog" closedby="any" aria-labelledby="settings-title">
+    <div class="dialog-header">
+      <h1 id="settings-title">Gemini API &amp; Model Routing</h1>
+      <form method="dialog">
+        <button type="submit" value="close" class="btn-icon" aria-label="Close settings">✕</button>
+      </form>
+    </div>
+
+    <form id="settings-form" class="settings-form">
+      <label class="field">
+        <span>Google AI Studio Gemini API Key</span>
+        <input
+          id="api-key-input"
+          type="password"
+          placeholder="AIza... (leave empty for Demo Mode)"
+          autocomplete="off"
+          autofocus
+        >
+        <small class="field-hint">Stored only in your browser localStorage and sent via request header. Never written to disk.</small>
+      </label>
+
+      <div class="context-grid two-col">
+        <label class="field">
+          <span>Primary Agent Model (Tier 1)</span>
+          <select id="primary-model-select">
+            <option value="gemini-flash-latest">gemini-flash-latest (Recommended / Free Tier)</option>
+            <option value="gemini-2.5-flash">gemini-2.5-flash (Free Tier)</option>
+            <option value="gemini-flash-lite-latest">gemini-flash-lite-latest (Free Tier)</option>
+            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Free Tier)</option>
+            <option value="gemini-3.1-pro-preview">gemini-3.1-pro-preview (Paid Tier)</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Peer Rescue Model (Tier 2)</span>
+          <select id="fallback-model-select">
+            <option value="gemini-2.5-flash">gemini-2.5-flash (Recommended Backup)</option>
+            <option value="gemini-flash-lite-latest">gemini-flash-lite-latest (Free Tier)</option>
+            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Free Tier)</option>
+            <option value="gemini-flash-latest">gemini-flash-latest (Free Tier)</option>
+            <option value="gemini-3.1-pro-preview">gemini-3.1-pro-preview (Paid Tier)</option>
+          </select>
+        </label>
+      </div>
+
+      <label class="field">
+        <span>Pipeline Execution Mode</span>
+        <select id="execution-mode-select">
+          <option value="fast-3wave">Fast 3-Wave (Free-Tier Safe, 3 API calls)</option>
+          <option value="deep-10call">Deep 10-Call (10 API calls)</option>
+        </select>
+      </label>
+
+      <div class="test-key-row">
+        <button id="test-key-btn" type="button" class="btn btn-secondary">Test API Key</button>
+        <span id="test-key-status" class="field-hint" role="status" aria-live="polite"></span>
+      </div>
+
+      <label class="checkbox-inline">
+        <input id="force-demo-checkbox" type="checkbox">
+        <span>Force Demo Mode (use built-in SMC simulator even if API key is present)</span>
+      </label>
+
+      <div class="dialog-footer">
+        <button id="clear-key-btn" type="button" class="btn btn-secondary">Clear Key</button>
+        <button type="submit" class="btn btn-primary">Save Settings</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

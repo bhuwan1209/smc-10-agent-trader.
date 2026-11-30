@@ -1,0 +1,12 @@
+{
+  "name": "smc-10-agent-trader",
+  "version": "1.0.0",
+  "description": "10-Agent Self-Healing SMC/ICT + Price Action Trading Chart Analyzer powered by Gemini Vision",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
